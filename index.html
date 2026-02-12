@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Migration Project Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #f5f7fa;
+            color: #1e293b;
+            line-height: 1.6;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #028090 0%, #00a896 100%);
+            color: white;
+            padding: 2rem 2rem 3rem 2rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1rem;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: -2rem auto 2rem auto;
+            padding: 0 2rem;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            border-left: 4px solid #028090;
+        }
+
+        .stat-card.warning {
+            border-left-color: #f59e0b;
+        }
+
+        .stat-card.success {
+            border-left-color: #10b981;
+        }
+
+        .stat-card.info {
+            border-left-color: #3b82f6;
+        }
+
+        .stat-label {
+            color: #64748b;
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        .stat-subtext {
+            font-size: 0.875rem;
+            color: #64748b;
+            margin-top: 0.5rem;
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 1.5rem;
+            border-bottom: 2px solid #f1f5f9;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-header h2 {
+            font-size: 1.25rem;
+            color: #1e293b;
+        }
+
+        .card-body {
+            padding: 1.5rem;
+        }
+
+        .task-list {
+            list-style: none;
+        }
+
+        .task-item {
+            padding: 1rem;
+            border-left: 4px solid #e2e8f0;
+            margin-bottom: 1rem;
+            background: #f8fafc;
+            border-radius: 0 8px 8px 0;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .task-item:hover {
+            background: #f1f5f9;
+            transform: translateX(4px);
+        }
+
+        .task-item.completed {
+            border-left-color: #10b981;
+            opacity: 0.7;
+        }
+
+        .task-item.in-progress {
+            border-left-color: #3b82f6;
+        }
+
+        .task-item.pending {
+            border-left-color: #f59e0b;
+        }
+
+        .task-item.blocked {
+            border-left-color: #ef4444;
+        }
+
+        .task-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 0.5rem;
+        }
+
+        .task-title {
+            font-weight: 600;
+            color: #1e293b;
+            font-size: 1rem;
+        }
+
+        .task-meta {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.875rem;
+            color: #64748b;
+            margin-top: 0.5rem;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .badge.completed {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .badge.in-progress {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .badge.pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .badge.blocked {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .progress-bar-container {
+            background: #e2e8f0;
+            height: 8px;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 0.5rem;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #028090 0%, #02c39a 100%);
+            transition: width 0.3s ease;
+        }
+
+        .timeline {
+            position: relative;
+            padding-left: 2rem;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 0.5rem;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: #e2e8f0;
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-bottom: 2rem;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -1.375rem;
+            top: 0.25rem;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #028090;
+            border: 3px solid white;
+            box-shadow: 0 0 0 2px #028090;
+        }
+
+        .timeline-item.completed::before {
+            background: #10b981;
+            box-shadow: 0 0 0 2px #10b981;
+        }
+
+        .timeline-item.upcoming::before {
+            background: #e2e8f0;
+            box-shadow: 0 0 0 2px #e2e8f0;
+        }
+
+        .timeline-date {
+            font-size: 0.875rem;
+            color: #028090;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .timeline-title {
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 0.25rem;
+        }
+
+        .timeline-desc {
+            font-size: 0.875rem;
+            color: #64748b;
+        }
+
+        .btn {
+            padding: 0.625rem 1.25rem;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.875rem;
+        }
+
+        .btn-primary {
+            background: #028090;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #026873;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(2, 128, 144, 0.3);
+        }
+
+        .btn-secondary {
+            background: #f1f5f9;
+            color: #475569;
+        }
+
+        .btn-secondary:hover {
+            background: #e2e8f0;
+        }
+
+        .add-task-form {
+            display: none;
+            padding: 1.5rem;
+            background: #f8fafc;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+
+        .add-task-form.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #1e293b;
+            font-size: 0.875rem;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.625rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 0.875rem;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 0.75rem;
+            margin-top: 1rem;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .modal-header {
+            padding: 1.5rem;
+            border-bottom: 2px solid #f1f5f9;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h3 {
+            font-size: 1.25rem;
+            color: #1e293b;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #64748b;
+            padding: 0;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .close-btn:hover {
+            background: #f1f5f9;
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+        }
+
+        .detail-row {
+            margin-bottom: 1.5rem;
+        }
+
+        .detail-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #64748b;
+            margin-bottom: 0.5rem;
+        }
+
+        .detail-value {
+            color: #1e293b;
+            font-size: 1rem;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            border-bottom: 2px solid #f1f5f9;
+            margin-bottom: 1.5rem;
+        }
+
+        .tab {
+            padding: 0.75rem 1.5rem;
+            background: none;
+            border: none;
+            font-weight: 600;
+            color: #64748b;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -2px;
+            transition: all 0.2s;
+        }
+
+        .tab.active {
+            color: #028090;
+            border-bottom-color: #028090;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .gantt-chart {
+            overflow-x: auto;
+            margin-top: 1rem;
+        }
+
+        .gantt-row {
+            display: flex;
+            align-items: center;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .gantt-label {
+            width: 200px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #1e293b;
+            flex-shrink: 0;
+        }
+
+        .gantt-timeline {
+            flex: 1;
+            display: flex;
+            height: 32px;
+            position: relative;
+            background: #f8fafc;
+            border-radius: 4px;
+        }
+
+        .gantt-bar {
+            position: absolute;
+            height: 100%;
+            background: linear-gradient(90deg, #028090 0%, #02c39a 100%);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 0 0.5rem;
+        }
+
+        .filters {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 0.5rem 1rem;
+            border: 1px solid #e2e8f0;
+            background: white;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.875rem;
+            transition: all 0.2s;
+        }
+
+        .filter-btn.active {
+            background: #028090;
+            color: white;
+            border-color: #028090;
+        }
+
+        .filter-btn:hover {
+            border-color: #028090;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>📊 Data Migration Project Tracker</h1>
+        <p>Track progress, manage tasks, and monitor timelines for your data migration project</p>
+    </div>
+
+    <div class="container">
+        <!-- Dashboard Stats -->
+        <div class="dashboard-grid">
+            <div class="stat-card success">
+                <div class="stat-label">Completed Tasks</div>
+                <div class="stat-value" id="completedCount">0</div>
+                <div class="stat-subtext">Out of <span id="totalTasks">0</span> total</div>
+            </div>
+            <div class="stat-card info">
+                <div class="stat-label">In Progress</div>
+                <div class="stat-value" id="inProgressCount">0</div>
+                <div class="stat-subtext">Currently active</div>
+            </div>
+            <div class="stat-card warning">
+                <div class="stat-label">Overall Progress</div>
+                <div class="stat-value" id="overallProgress">0%</div>
+                <div class="progress-bar-container" style="margin-top: 1rem;">
+                    <div class="progress-bar" id="mainProgressBar" style="width: 0%"></div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Days Remaining</div>
+                <div class="stat-value" id="daysRemaining">--</div>
+                <div class="stat-subtext">Until target completion</div>
+            </div>
+        </div>
+
+        <!-- Main Content Grid -->
+        <div class="content-grid">
+            <!-- Tasks Section -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>🎯 Tasks & Next Steps</h2>
+                    <button class="btn btn-primary" onclick="toggleAddTask()">+ Add Task</button>
+                </div>
+                <div class="card-body">
+                    <!-- Add Task Form -->
+                    <div id="addTaskForm" class="add-task-form">
+                        <div class="form-group">
+                            <label>Task Name *</label>
+                            <input type="text" id="taskName" placeholder="Enter task name">
+                        </div>
+                        <div class="form-group">
+                            <label>Description</label>
+                            <textarea id="taskDesc" placeholder="Task description"></textarea>
+                        </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                            <div class="form-group">
+                                <label>Status *</label>
+                                <select id="taskStatus">
+                                    <option value="pending">Pending</option>
+                                    <option value="in-progress">In Progress</option>
+                                    <option value="completed">Completed</option>
+                                    <option value="blocked">Blocked</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Priority</label>
+                                <select id="taskPriority">
+                                    <option value="low">Low</option>
+                                    <option value="medium">Medium</option>
+                                    <option value="high">High</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                            <div class="form-group">
+                                <label>Start Date</label>
+                                <input type="date" id="taskStartDate">
+                            </div>
+                            <div class="form-group">
+                                <label>Due Date</label>
+                                <input type="date" id="taskDueDate">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Assigned To</label>
+                            <input type="text" id="taskAssignee" placeholder="Team member name">
+                        </div>
+                        <div class="form-actions">
+                            <button class="btn btn-primary" onclick="addTask()">Add Task</button>
+                            <button class="btn btn-secondary" onclick="toggleAddTask()">Cancel</button>
+                        </div>
+                    </div>
+
+                    <!-- Filters -->
+                    <div class="filters">
+                        <button class="filter-btn active" onclick="filterTasks('all')">All</button>
+                        <button class="filter-btn" onclick="filterTasks('pending')">Pending</button>
+                        <button class="filter-btn" onclick="filterTasks('in-progress')">In Progress</button>
+                        <button class="filter-btn" onclick="filterTasks('completed')">Completed</button>
+                        <button class="filter-btn" onclick="filterTasks('blocked')">Blocked</button>
+                    </div>
+
+                    <!-- Task List -->
+                    <ul class="task-list" id="taskList">
+                        <!-- Tasks will be dynamically added here -->
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Timeline Section -->
+            <div>
+                <div class="card" style="margin-bottom: 2rem;">
+                    <div class="card-header">
+                        <h2>📅 Project Timeline</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="timeline" id="timeline">
+                            <!-- Timeline items will be added here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2>⚡ Quick Actions</h2>
+                    </div>
+                    <div class="card-body">
+                        <button class="btn btn-primary" style="width: 100%; margin-bottom: 0.75rem;" onclick="exportData()">
+                            📥 Export Project Data
+                        </button>
+                        <button class="btn btn-secondary" style="width: 100%; margin-bottom: 0.75rem;" onclick="showGanttChart()">
+                            📊 View Gantt Chart
+                        </button>
+                        <button class="btn btn-secondary" style="width: 100%;" onclick="generateReport()">
+                            📄 Generate Status Report
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Gantt Chart Section -->
+        <div class="card" id="ganttSection" style="display: none; margin-bottom: 2rem;">
+            <div class="card-header">
+                <h2>📊 Gantt Chart View</h2>
+                <button class="btn btn-secondary" onclick="hideGanttChart()">Close</button>
+            </div>
+            <div class="card-body">
+                <div class="gantt-chart" id="ganttChart">
+                    <!-- Gantt chart will be rendered here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Task Detail Modal -->
+    <div id="taskModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Task Details</h3>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="tabs">
+                    <button class="tab active" onclick="switchTab('details')">Details</button>
+                    <button class="tab" onclick="switchTab('activity')">Activity</button>
+                </div>
+
+                <div id="detailsTab" class="tab-content active">
+                    <div class="detail-row">
+                        <div class="detail-label">Task Name</div>
+                        <div class="detail-value" id="modalTaskName"></div>
+                    </div>
+                    <div class="detail-row">
+                        <div class="detail-label">Description</div>
+                        <div class="detail-value" id="modalTaskDesc"></div>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div class="detail-row">
+                            <div class="detail-label">Status</div>
+                            <div class="detail-value" id="modalTaskStatus"></div>
+                        </div>
+                        <div class="detail-row">
+                            <div class="detail-label">Priority</div>
+                            <div class="detail-value" id="modalTaskPriority"></div>
+                        </div>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div class="detail-row">
+                            <div class="detail-label">Start Date</div>
+                            <div class="detail-value" id="modalTaskStart"></div>
+                        </div>
+                        <div class="detail-row">
+                            <div class="detail-label">Due Date</div>
+                            <div class="detail-value" id="modalTaskDue"></div>
+                        </div>
+                    </div>
+                    <div class="detail-row">
+                        <div class="detail-label">Assigned To</div>
+                        <div class="detail-value" id="modalTaskAssignee"></div>
+                    </div>
+                    <div style="margin-top: 1.5rem; display: flex; gap: 0.75rem;">
+                        <button class="btn btn-primary" onclick="editTask()">Edit Task</button>
+                        <button class="btn btn-secondary" onclick="deleteTask()">Delete Task</button>
+                    </div>
+                </div>
+
+                <div id="activityTab" class="tab-content">
+                    <div style="color: #64748b; text-align: center; padding: 2rem;">
+                        <p>Activity log will be displayed here</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // State Management
+        let tasks = [];
+        let currentFilter = 'all';
+        let currentTaskId = null;
+
+        // Initialize with sample data
+        function initializeSampleData() {
+            const sampleTasks = [
+                {
+                    id: Date.now() + 1,
+                    name: 'Data Migration Request Submitted',
+                    description: 'Official request sent to migrationsupport@ceipal.com',
+                    status: 'completed',
+                    priority: 'high',
+                    startDate: '2024-02-01',
+                    dueDate: '2024-02-01',
+                    assignee: 'Migration Team'
+                },
+                {
+                    id: Date.now() + 2,
+                    name: 'POC Assignment & Initial Review',
+                    description: 'Onboarding POC assigned and initial data assessment completed',
+                    status: 'completed',
+                    priority: 'high',
+                    startDate: '2024-02-02',
+                    dueDate: '2024-02-05',
+                    assignee: 'Sarah Johnson'
+                },
+                {
+                    id: Date.now() + 3,
+                    name: 'Client Discovery Call',
+                    description: 'Schedule and conduct call to review data, clarify scope, and identify gaps',
+                    status: 'in-progress',
+                    priority: 'high',
+                    startDate: '2024-02-08',
+                    dueDate: '2024-02-12',
+                    assignee: 'Sarah Johnson'
+                },
+                {
+                    id: Date.now() + 4,
+                    name: 'Data Quality Assessment',
+                    description: 'Analyze client data for completeness and accuracy',
+                    status: 'pending',
+                    priority: 'high',
+                    startDate: '2024-02-13',
+                    dueDate: '2024-02-15',
+                    assignee: 'Data Team'
+                },
+                {
+                    id: Date.now() + 5,
+                    name: 'Migration Plan Development',
+                    description: 'Create detailed migration strategy and timeline',
+                    status: 'pending',
+                    priority: 'medium',
+                    startDate: '2024-02-16',
+                    dueDate: '2024-02-20',
+                    assignee: 'Migration Team'
+                },
+                {
+                    id: Date.now() + 6,
+                    name: 'Test Migration Environment Setup',
+                    description: 'Prepare sandbox environment for test migration',
+                    status: 'pending',
+                    priority: 'medium',
+                    startDate: '2024-02-21',
+                    dueDate: '2024-02-23',
+                    assignee: 'DevOps Team'
+                },
+                {
+                    id: Date.now() + 7,
+                    name: 'Execute Test Migration',
+                    description: 'Run test migration with sample data set',
+                    status: 'pending',
+                    priority: 'high',
+                    startDate: '2024-02-24',
+                    dueDate: '2024-02-28',
+                    assignee: 'Migration Team'
+                },
+                {
+                    id: Date.now() + 8,
+                    name: 'Client UAT & Validation',
+                    description: 'Client testing and validation of migrated data',
+                    status: 'pending',
+                    priority: 'high',
+                    startDate: '2024-03-01',
+                    dueDate: '2024-03-05',
+                    assignee: 'Sarah Johnson'
+                },
+                {
+                    id: Date.now() + 9,
+                    name: 'Production Migration',
+                    description: 'Execute final production data migration',
+                    status: 'pending',
+                    priority: 'high',
+                    startDate: '2024-03-08',
+                    dueDate: '2024-03-10',
+                    assignee: 'Migration Team'
+                },
+                {
+                    id: Date.now() + 10,
+                    name: 'Post-Migration Verification',
+                    description: 'Verify data integrity and completeness in production',
+                    status: 'pending',
+                    priority: 'high',
+                    startDate: '2024-03-11',
+                    dueDate: '2024-03-13',
+                    assignee: 'QA Team'
+                },
+                {
+                    id: Date.now() + 11,
+                    name: 'Project Closure & Documentation',
+                    description: 'Complete project documentation and handoff',
+                    status: 'pending',
+                    priority: 'low',
+                    startDate: '2024-03-14',
+                    dueDate: '2024-03-15',
+                    assignee: 'Migration Team'
+                }
+            ];
+
+            tasks = sampleTasks;
+            saveTasks();
+            renderAll();
+        }
+
+        // Load tasks from localStorage
+        function loadTasks() {
+            const saved = localStorage.getItem('migrationTasks');
+            if (saved) {
+                tasks = JSON.parse(saved);
+            } else {
+                initializeSampleData();
+            }
+        }
+
+        // Save tasks to localStorage
+        function saveTasks() {
+            localStorage.setItem('migrationTasks', JSON.stringify(tasks));
+        }
+
+        // Toggle Add Task Form
+        function toggleAddTask() {
+            const form = document.getElementById('addTaskForm');
+            form.classList.toggle('active');
+            if (!form.classList.contains('active')) {
+                clearForm();
+            }
+        }
+
+        // Clear Form
+        function clearForm() {
+            document.getElementById('taskName').value = '';
+            document.getElementById('taskDesc').value = '';
+            document.getElementById('taskStatus').value = 'pending';
+            document.getElementById('taskPriority').value = 'medium';
+            document.getElementById('taskStartDate').value = '';
+            document.getElementById('taskDueDate').value = '';
+            document.getElementById('taskAssignee').value = '';
+        }
+
+        // Add Task
+        function addTask() {
+            const name = document.getElementById('taskName').value.trim();
+            if (!name) {
+                alert('Please enter a task name');
+                return;
+            }
+
+            const task = {
+                id: Date.now(),
+                name: name,
+                description: document.getElementById('taskDesc').value.trim(),
+                status: document.getElementById('taskStatus').value,
+                priority: document.getElementById('taskPriority').value,
+                startDate: document.getElementById('taskStartDate').value,
+                dueDate: document.getElementById('taskDueDate').value,
+                assignee: document.getElementById('taskAssignee').value.trim()
+            };
+
+            tasks.push(task);
+            saveTasks();
+            renderAll();
+            toggleAddTask();
+        }
+
+        // Render Tasks
+        function renderTasks() {
+            const taskList = document.getElementById('taskList');
+            const filteredTasks = currentFilter === 'all' 
+                ? tasks 
+                : tasks.filter(t => t.status === currentFilter);
+
+            if (filteredTasks.length === 0) {
+                taskList.innerHTML = '<li style="padding: 2rem; text-align: center; color: #64748b;">No tasks found</li>';
+                return;
+            }
+
+            taskList.innerHTML = filteredTasks.map(task => `
+                <li class="task-item ${task.status}" onclick="openTaskModal(${task.id})">
+                    <div class="task-header">
+                        <div class="task-title">${task.name}</div>
+                        <span class="badge ${task.status}">${task.status.replace('-', ' ')}</span>
+                    </div>
+                    ${task.description ? `<div style="font-size: 0.875rem; color: #64748b; margin: 0.5rem 0;">${task.description}</div>` : ''}
+                    <div class="task-meta">
+                        ${task.assignee ? `<span>👤 ${task.assignee}</span>` : ''}
+                        ${task.dueDate ? `<span>📅 Due: ${formatDate(task.dueDate)}</span>` : ''}
+                        ${task.priority ? `<span style="color: ${task.priority === 'high' ? '#ef4444' : task.priority === 'medium' ? '#f59e0b' : '#64748b'}">⚡ ${task.priority}</span>` : ''}
+                    </div>
+                </li>
+            `).join('');
+        }
+
+        // Render Timeline
+        function renderTimeline() {
+            const timeline = document.getElementById('timeline');
+            const sortedTasks = [...tasks].sort((a, b) => {
+                const dateA = new Date(a.startDate || a.dueDate || '2099-12-31');
+                const dateB = new Date(b.startDate || b.dueDate || '2099-12-31');
+                return dateA - dateB;
+            });
+
+            const limitedTasks = sortedTasks.slice(0, 8);
+
+            timeline.innerHTML = limitedTasks.map(task => {
+                const itemClass = task.status === 'completed' ? 'completed' : 
+                                 task.status === 'in-progress' ? '' : 'upcoming';
+                const dateText = task.startDate ? formatDate(task.startDate) : 
+                                task.dueDate ? formatDate(task.dueDate) : 'TBD';
+                
+                return `
+                    <div class="timeline-item ${itemClass}">
+                        <div class="timeline-date">${dateText}</div>
+                        <div class="timeline-title">${task.name}</div>
+                        <div class="timeline-desc">${task.assignee || 'Unassigned'}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Update Dashboard Stats
+        function updateStats() {
+            const completed = tasks.filter(t => t.status === 'completed').length;
+            const inProgress = tasks.filter(t => t.status === 'in-progress').length;
+            const total = tasks.length;
+            const progress = total > 0 ? Math.round((completed / total) * 100) : 0;
+
+            document.getElementById('completedCount').textContent = completed;
+            document.getElementById('inProgressCount').textContent = inProgress;
+            document.getElementById('totalTasks').textContent = total;
+            document.getElementById('overallProgress').textContent = progress + '%';
+            document.getElementById('mainProgressBar').style.width = progress + '%';
+
+            // Calculate days remaining
+            const futureDates = tasks
+                .filter(t => t.dueDate && t.status !== 'completed')
+                .map(t => new Date(t.dueDate));
+            
+            if (futureDates.length > 0) {
+                const latestDate = new Date(Math.max(...futureDates));
+                const today = new Date();
+                const diffTime = latestDate - today;
+                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                document.getElementById('daysRemaining').textContent = diffDays > 0 ? diffDays : '0';
+            } else {
+                document.getElementById('daysRemaining').textContent = '--';
+            }
+        }
+
+        // Filter Tasks
+        function filterTasks(status) {
+            currentFilter = status;
+            
+            // Update active filter button
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            renderTasks();
+        }
+
+        // Open Task Modal
+        function openTaskModal(taskId) {
+            currentTaskId = taskId;
+            const task = tasks.find(t => t.id === taskId);
+            if (!task) return;
+
+            document.getElementById('modalTaskName').textContent = task.name;
+            document.getElementById('modalTaskDesc').textContent = task.description || 'No description';
+            document.getElementById('modalTaskStatus').innerHTML = `<span class="badge ${task.status}">${task.status.replace('-', ' ')}</span>`;
+            document.getElementById('modalTaskPriority').textContent = task.priority || 'Not set';
+            document.getElementById('modalTaskStart').textContent = task.startDate ? formatDate(task.startDate) : 'Not set';
+            document.getElementById('modalTaskDue').textContent = task.dueDate ? formatDate(task.dueDate) : 'Not set';
+            document.getElementById('modalTaskAssignee').textContent = task.assignee || 'Unassigned';
+
+            document.getElementById('taskModal').classList.add('active');
+        }
+
+        // Close Modal
+        function closeModal() {
+            document.getElementById('taskModal').classList.remove('active');
+            currentTaskId = null;
+        }
+
+        // Switch Tab
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(tabName + 'Tab').classList.add('active');
+        }
+
+        // Edit Task
+        function editTask() {
+            alert('Edit functionality would open an edit form here');
+            // Implementation would populate the add task form with current values
+        }
+
+        // Delete Task
+        function deleteTask() {
+            if (confirm('Are you sure you want to delete this task?')) {
+                tasks = tasks.filter(t => t.id !== currentTaskId);
+                saveTasks();
+                closeModal();
+                renderAll();
+            }
+        }
+
+        // Show Gantt Chart
+        function showGanttChart() {
+            const ganttSection = document.getElementById('ganttSection');
+            const ganttChart = document.getElementById('ganttChart');
+            
+            // Filter tasks with dates
+            const tasksWithDates = tasks.filter(t => t.startDate && t.dueDate);
+            
+            if (tasksWithDates.length === 0) {
+                alert('No tasks with start and due dates found');
+                return;
+            }
+
+            // Find date range
+            const allDates = tasksWithDates.flatMap(t => [new Date(t.startDate), new Date(t.dueDate)]);
+            const minDate = new Date(Math.min(...allDates));
+            const maxDate = new Date(Math.max(...allDates));
+            const totalDays = Math.ceil((maxDate - minDate) / (1000 * 60 * 60 * 24));
+
+            ganttChart.innerHTML = tasksWithDates.map(task => {
+                const start = new Date(task.startDate);
+                const end = new Date(task.dueDate);
+                const startOffset = Math.ceil((start - minDate) / (1000 * 60 * 60 * 24));
+                const duration = Math.ceil((end - start) / (1000 * 60 * 60 * 24)) + 1;
+                
+                const leftPercent = (startOffset / totalDays) * 100;
+                const widthPercent = (duration / totalDays) * 100;
+
+                return `
+                    <div class="gantt-row">
+                        <div class="gantt-label">${task.name}</div>
+                        <div class="gantt-timeline">
+                            <div class="gantt-bar" style="left: ${leftPercent}%; width: ${widthPercent}%">
+                                ${duration}d
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            ganttSection.style.display = 'block';
+            ganttSection.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Hide Gantt Chart
+        function hideGanttChart() {
+            document.getElementById('ganttSection').style.display = 'none';
+        }
+
+        // Export Data
+        function exportData() {
+            const dataStr = JSON.stringify(tasks, null, 2);
+            const dataBlob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'migration-project-data.json';
+            link.click();
+        }
+
+        // Generate Report
+        function generateReport() {
+            const completed = tasks.filter(t => t.status === 'completed').length;
+            const total = tasks.length;
+            const progress = total > 0 ? Math.round((completed / total) * 100) : 0;
+
+            const report = `
+DATA MIGRATION PROJECT STATUS REPORT
+Generated: ${new Date().toLocaleString()}
+
+OVERVIEW
+========
+Total Tasks: ${total}
+Completed: ${completed}
+In Progress: ${tasks.filter(t => t.status === 'in-progress').length}
+Pending: ${tasks.filter(t => t.status === 'pending').length}
+Blocked: ${tasks.filter(t => t.status === 'blocked').length}
+Overall Progress: ${progress}%
+
+TASK BREAKDOWN
+==============
+${tasks.map(t => `
+${t.name}
+  Status: ${t.status}
+  Priority: ${t.priority || 'N/A'}
+  Assigned: ${t.assignee || 'Unassigned'}
+  Due: ${t.dueDate ? formatDate(t.dueDate) : 'Not set'}
+`).join('\n')}
+            `.trim();
+
+            const reportBlob = new Blob([report], { type: 'text/plain' });
+            const url = URL.createObjectURL(reportBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'migration-status-report.txt';
+            link.click();
+        }
+
+        // Format Date
+        function formatDate(dateString) {
+            if (!dateString) return '';
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        }
+
+        // Render All
+        function renderAll() {
+            renderTasks();
+            renderTimeline();
+            updateStats();
+        }
+
+        // Initialize
+        window.addEventListener('DOMContentLoaded', () => {
+            loadTasks();
+            renderAll();
+        });
+
+        // Close modal when clicking outside
+        window.addEventListener('click', (e) => {
+            const modal = document.getElementById('taskModal');
+            if (e.target === modal) {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>
